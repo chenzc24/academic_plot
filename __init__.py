@@ -55,6 +55,11 @@ from .style import (
     COLORS,
     MARKERS,
     LINESTYLES,
+    FIGSIZES,
+    GRID_ALPHA,
+    GRID_LINEWIDTH,
+    GRID_COLOR,
+    Z_ORDER,
     savefig,
     color_cycle,
 )
@@ -78,4 +83,4 @@ from .fill_between import confidence_band_plot, multi_confidence_band_plot
 from .forest import forest_plot
 from .qq import qq_plot
 from .multipanel import multipanel_plot
-from .utils import r2_score, generate_sample_linear, generate_sample_nonlinear
+from .utils import r2_score, generate_sample_linear, generate_sample_nonlinear, validate_arrays, validate_matrix

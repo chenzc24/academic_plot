@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Sequence
 
 import matplotlib as mpl
+import matplotlib.axes
 import matplotlib.pyplot as plt
 
 # ── Colour palette (colour-blind-safe, print-friendly) ─────────────────
@@ -64,6 +65,65 @@ MARKERS: list[str] = ["o", "s", "D", "^", "v", "P", "X", "h", "p", "*"]
 
 # Common line styles for multi-series plots.
 LINESTYLES: list[str] = ["-", "--", "-.", ":"]
+
+# Recommended figure sizes (width, height) in inches.
+FIGSIZES: dict[str, tuple[float, float]] = {
+    "single": (3.5, 2.6),       # single-series plots
+    "wide": (3.8, 2.8),         # multi-series / grouped
+    "wide_large": (4.2, 2.8),   # grouped bar with legend
+    "square": (3.5, 3.5),       # radar / square aspect
+    "large_square": (4.0, 4.0), # multi-radar
+    "tall": (3.8, 4.0),         # dual-panel (bode)
+    "contour": (3.8, 3.0),      # contour plots
+    "forest": (3.8, 3.6),       # forest plots
+    "multi_fit": (4.0, 3.0),    # multi-fit comparison
+    "multi_band": (4.2, 3.0),   # multi confidence band
+    "qq": (3.2, 3.0),           # Q-Q plots
+}
+
+# Grid styling defaults.
+GRID_ALPHA: float = 0.25
+GRID_LINEWIDTH: float = 0.3
+GRID_COLOR: str = "#888888"
+
+# Z-order layer constants.
+Z_ORDER: dict[str, int] = {
+    "background": 1,
+    "fill": 2,
+    "data": 3,
+    "summary": 4,
+}
+
+
+def apply_grid(
+    ax: matplotlib.axes.Axes,
+    *,
+    show: bool = True,
+    alpha: float = GRID_ALPHA,
+    linewidth: float = GRID_LINEWIDTH,
+    color: str = GRID_COLOR,
+    axis: str = "both",
+) -> None:
+    """Apply grid styling to an Axes, consistent with the academic style.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        The matplotlib Axes to style.
+    show : bool
+        Whether to show the grid.
+    alpha : float
+        Grid line opacity.
+    linewidth : float
+        Grid line thickness.
+    color : str
+        Grid line colour.
+    axis : str
+        Which axes to draw grid on: ``"both"``, ``"x"``, or ``"y"``.
+    """
+    if show:
+        ax.grid(True, axis=axis, linewidth=linewidth, alpha=alpha, color=color)
+        ax.set_axisbelow(True)
 
 
 def apply_style() -> None:

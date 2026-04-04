@@ -25,7 +25,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, PALETTE, savefig
+from .style import COLORS, PALETTE, FIGSIZES, savefig
+from .utils import validate_arrays
 
 
 def radar_plot(
@@ -42,7 +43,7 @@ def radar_plot(
     grid_linewidth: float = 0.4,
     label_fontsize: float = 7,
     title_fontsize: float = 10,
-    figsize: tuple[float, float] = (3.5, 3.5),
+    figsize: tuple[float, float] = FIGSIZES["square"],
 ) -> plt.Figure:
     """Single-series radar (spider) chart.
 
@@ -80,6 +81,7 @@ def radar_plot(
     plt.Figure
         The matplotlib Figure object.
     """
+    validate_arrays(values, names=["values"])
     n = len(values)
 
     # Compute evenly-spaced angles around the circle.
@@ -130,7 +132,7 @@ def multi_radar_plot(
     grid_linewidth: float = 0.4,
     label_fontsize: float = 7,
     title_fontsize: float = 10,
-    figsize: tuple[float, float] = (4.0, 4.0),
+    figsize: tuple[float, float] = FIGSIZES["large_square"],
 ) -> plt.Figure:
     """Multi-series radar chart for side-by-side comparison.
 

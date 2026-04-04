@@ -25,7 +25,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import PALETTE, savefig
+from .style import PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def bar_plot(
@@ -44,11 +45,11 @@ def bar_plot(
     value_fmt: str = ".2f",
     value_color: str = "#333",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     xtick_rotation: float = 0,
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Simple bar chart with optional value annotations above each bar.
 
@@ -97,12 +98,13 @@ def bar_plot(
     -------
     plt.Figure
     """
+    validate_arrays(np.asarray(values), names=["values"])
     fig, ax = plt.subplots(figsize=figsize)
     c = color or PALETTE[0]
 
     bars = ax.bar(
         labels, values, color=c, width=bar_width,
-        edgecolor=bar_edgecolor, linewidth=bar_edgewidth, zorder=3,
+        edgecolor=bar_edgecolor, linewidth=bar_edgewidth, zorder=Z_ORDER["data"],
     )
 
     # Annotate each bar with its value
@@ -123,10 +125,7 @@ def bar_plot(
     if title:
         ax.set_title(title)
 
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
 
     ax.tick_params(axis="x", rotation=xtick_rotation)
     fig.tight_layout(pad=0.3)
@@ -144,11 +143,11 @@ def grouped_bar_plot(
     bar_edgecolor: str = "white",
     bar_edgewidth: float = 0.5,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (4.2, 2.8),
+    figsize: tuple[float, float] = FIGSIZES["wide_large"],
 ) -> plt.Figure:
     """Grouped (side-by-side) bar chart for comparing multiple series.
 
@@ -206,7 +205,7 @@ def grouped_bar_plot(
         ax.bar(
             x + offset, ds["values"], width, color=c,
             edgecolor=bar_edgecolor, linewidth=bar_edgewidth,
-            label=ds.get("label", f"Series {i+1}"), zorder=3,
+            label=ds.get("label", f"Series {i+1}"), zorder=Z_ORDER["data"],
         )
 
     ax.set_xticks(x)
@@ -216,10 +215,7 @@ def grouped_bar_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
     ax.legend(loc=legend_loc)
     fig.tight_layout(pad=0.3)
     return fig
@@ -236,11 +232,11 @@ def stacked_bar_plot(
     bar_edgecolor: str = "white",
     bar_edgewidth: float = 0.5,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.8, 2.8),
+    figsize: tuple[float, float] = FIGSIZES["wide"],
 ) -> plt.Figure:
     """Stacked bar chart for part-to-whole composition.
 
@@ -296,7 +292,7 @@ def stacked_bar_plot(
         ax.bar(
             x, vals, bar_width, bottom=bottom, color=c,
             edgecolor=bar_edgecolor, linewidth=bar_edgewidth,
-            label=ds.get("label", f"Series {i+1}"), zorder=3,
+            label=ds.get("label", f"Series {i+1}"), zorder=Z_ORDER["data"],
         )
         bottom += vals  # next segment starts here
 
@@ -307,10 +303,7 @@ def stacked_bar_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
     ax.legend(loc=legend_loc)
     fig.tight_layout(pad=0.3)
     return fig

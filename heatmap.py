@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from .style import savefig
+from .utils import validate_matrix
 
 
 def heatmap(
@@ -83,6 +84,7 @@ def heatmap(
     -------
     plt.Figure
     """
+    validate_matrix(data)
     rows, cols = data.shape
 
     # Auto-size: scale with the matrix dimensions

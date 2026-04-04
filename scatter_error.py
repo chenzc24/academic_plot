@@ -19,7 +19,8 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, PALETTE, savefig
+from .style import COLORS, PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def errorbar_plot(
@@ -34,18 +35,18 @@ def errorbar_plot(
     label: str | None = None,
     color: str | None = None,
     marker: str = "o",
-    markersize: float = 4,
+    marker_size: float = 4,
     marker_edgecolor: str = "white",
     marker_edgewidth: float = 0.3,
     capsize: float = 2.5,
     capthick: float = 0.6,
     error_linewidth: float = 0.7,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Scatter plot with optional asymmetric error bars on x and/or y.
 
@@ -71,7 +72,7 @@ def errorbar_plot(
         Marker / line colour.  Falls back to ``PALETTE[0]``.
     marker : str
         Matplotlib marker character.
-    markersize : float
+    marker_size : float
         Marker diameter.
     marker_edgecolor : str
         Marker border colour.
@@ -96,24 +97,23 @@ def errorbar_plot(
     -------
     plt.Figure
     """
+    validate_arrays(x, y, names=["x", "y"])
     fig, ax = plt.subplots(figsize=figsize)
     c = color or PALETTE[0]
 
     ax.errorbar(
         x, y, xerr=xerr, yerr=yerr,
-        fmt=marker, markersize=markersize, markerfacecolor=c,
+        fmt=marker, markersize=marker_size, markerfacecolor=c,
         markeredgecolor=marker_edgecolor, markeredgewidth=marker_edgewidth,
         color=c, ecolor=c, elinewidth=error_linewidth, capsize=capsize,
-        capthick=capthick, zorder=3, label=label,
+        capthick=capthick, zorder=Z_ORDER["data"], label=label,
     )
 
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     if label:
         ax.legend(loc=legend_loc, frameon=False)
@@ -128,16 +128,16 @@ def multi_errorbar_plot(
     xlabel: str = "x",
     ylabel: str = "y",
     title: str | None = None,
-    markersize: float = 3.5,
+    marker_size: float = 3.5,
     capsize: float = 2.2,
     capthick: float = 0.5,
     error_linewidth: float = 0.6,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (4.0, 2.8),
+    figsize: tuple[float, float] = FIGSIZES["wide_large"],
 ) -> plt.Figure:
     """Multiple error-bar series on shared axes.
 
@@ -162,7 +162,7 @@ def multi_errorbar_plot(
         Axis labels.
     title : str or None
         Subplot title.
-    markersize : float
+    marker_size : float
         Marker diameter for all series.
     capsize : float
         Error-bar cap length.
@@ -186,14 +186,15 @@ def multi_errorbar_plot(
     fig, ax = plt.subplots(figsize=figsize)
 
     for i, ds in enumerate(datasets):
+        validate_arrays(ds["x"], ds["y"], names=[f"datasets[{i}]['x']", f"datasets[{i}]['y']"])
         c = ds.get("color", PALETTE[i % len(PALETTE)])
         ax.errorbar(
             ds["x"], ds["y"],
             xerr=ds.get("xerr"), yerr=ds.get("yerr"),
-            fmt="o", markersize=markersize, markerfacecolor=c,
+            fmt="o", markersize=marker_size, markerfacecolor=c,
             markeredgecolor="white", markeredgewidth=0.3,
             color=c, ecolor=c, elinewidth=error_linewidth, capsize=capsize,
-            capthick=capthick, zorder=3,
+            capthick=capthick, zorder=Z_ORDER["data"],
             label=ds.get("label", f"Series {i+1}"),
         )
 
@@ -201,9 +202,7 @@ def multi_errorbar_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     ax.legend(loc=legend_loc, frameon=False)
 

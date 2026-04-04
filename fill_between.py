@@ -20,7 +20,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import PALETTE, savefig
+from .style import PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def confidence_band_plot(
@@ -38,11 +39,11 @@ def confidence_band_plot(
     line_linewidth: float = 1.3,
     fill_alpha: float = 0.18,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Line plot with a shaded confidence / uncertainty band.
 
@@ -83,25 +84,24 @@ def confidence_band_plot(
     -------
     plt.Figure
     """
+    validate_arrays(x, y, y_low, y_high, names=["x", "y", "y_low", "y_high"])
     fig, ax = plt.subplots(figsize=figsize)
     c = color or PALETTE[0]
 
     # Shaded region (drawn first so the line sits on top)
     ax.fill_between(
         x, y_low, y_high, color=c, alpha=fill_alpha,
-        label=band_label or "95% CI", zorder=2,
+        label=band_label or "95% CI", zorder=Z_ORDER["fill"],
     )
     # Central line
     ax.plot(x, y, color=c, linewidth=line_linewidth,
-            label=label or "Mean", zorder=3)
+            label=label or "Mean", zorder=Z_ORDER["data"])
 
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     ax.legend(loc=legend_loc, frameon=False)
 
@@ -118,11 +118,11 @@ def multi_confidence_band_plot(
     fill_alpha: float = 0.15,
     line_linewidth: float = 1.2,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (4.2, 3.0),
+    figsize: tuple[float, float] = FIGSIZES["multi_band"],
 ) -> plt.Figure:
     """Multiple series, each with its own confidence band.
 
@@ -167,27 +167,26 @@ def multi_confidence_band_plot(
     fig, ax = plt.subplots(figsize=figsize)
 
     for i, ds in enumerate(datasets):
+        validate_arrays(ds["x"], ds["y"], ds["y_low"], ds["y_high"], names=[f"datasets[{i}]['x']", f"datasets[{i}]['y']", f"datasets[{i}]['y_low']", f"datasets[{i}]['y_high']"])
         c = ds.get("color", PALETTE[i % len(PALETTE)])
         lbl = ds.get("label", f"Series {i+1}")
 
         # Shaded band (behind the line)
         ax.fill_between(
             ds["x"], ds["y_low"], ds["y_high"],
-            color=c, alpha=fill_alpha, zorder=2,
+            color=c, alpha=fill_alpha, zorder=Z_ORDER["fill"],
         )
         # Central line
         ax.plot(
             ds["x"], ds["y"], color=c, linewidth=line_linewidth,
-            label=lbl, zorder=3,
+            label=lbl, zorder=Z_ORDER["data"],
         )
 
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     ax.legend(loc=legend_loc, frameon=False)
 

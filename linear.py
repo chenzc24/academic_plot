@@ -24,7 +24,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, MARKERS, PALETTE, savefig
+from .style import COLORS, MARKERS, PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def linear_plot(
@@ -44,11 +45,11 @@ def linear_plot(
     fit_linewidth: float = 1.2,
     show_fit: bool = True,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Single x-y scatter plot with an optional linear-regression fit line.
 
@@ -99,6 +100,7 @@ def linear_plot(
     plt.Figure
         The matplotlib Figure object.
     """
+    validate_arrays(x, y, names=["x", "y"])
     fig, ax = plt.subplots(figsize=figsize)
 
     # Resolve style defaults
@@ -110,7 +112,7 @@ def linear_plot(
     ax.scatter(
         x, y, s=marker_size, color=c,
         edgecolors=marker_edgecolor, linewidths=marker_edgewidth,
-        marker=m, zorder=3, label=label or "Data",
+        marker=m, zorder=Z_ORDER["data"], label=label or "Data",
     )
 
     # Optional linear-regression overlay
@@ -130,9 +132,7 @@ def linear_plot(
         ax.set_title(title)
 
     # Grid configuration
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)  # draw grid behind data points
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
 
     ax.minorticks_on()
     ax.legend(loc=legend_loc)
@@ -148,15 +148,15 @@ def multi_line_plot(
     ylabel: str = "y",
     title: str | None = None,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     linewidth: float = 1.2,
-    markersize: float = 3.5,
+    marker_size: float = 3.5,
     marker_facecolor: str = "white",
     marker_edgewidth: float = 0.8,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.8, 2.8),
+    figsize: tuple[float, float] = FIGSIZES["wide"],
 ) -> plt.Figure:
     """Plot multiple data series on shared axes.
 
@@ -193,7 +193,7 @@ def multi_line_plot(
         Grid line colour.
     linewidth : float
         Line width applied to all series.
-    markersize : float
+    marker_size : float
         Marker size applied to all series.
     marker_facecolor : str
         Fill colour inside markers.
@@ -220,6 +220,7 @@ def multi_line_plot(
     fig, ax = plt.subplots(figsize=figsize)
 
     for i, ds in enumerate(datasets):
+        validate_arrays(ds["x"], ds["y"], names=[f"datasets[{i}]['x']", f"datasets[{i}]['y']"])
         # Auto-cycle colour and marker when not specified
         c = ds.get("color", PALETTE[i % len(PALETTE)])
         m = ds.get("marker", MARKERS[i % len(MARKERS)])
@@ -227,7 +228,7 @@ def multi_line_plot(
         lbl = ds.get("label", f"Series {i + 1}")
 
         ax.plot(
-            ds["x"], ds["y"], color=c, marker=m, markersize=markersize,
+            ds["x"], ds["y"], color=c, marker=m, markersize=marker_size,
             linewidth=linewidth, linestyle=ls,
             markerfacecolor=marker_facecolor,
             markeredgewidth=marker_edgewidth,
@@ -241,9 +242,7 @@ def multi_line_plot(
         ax.set_title(title)
 
     # Grid
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
 
     ax.minorticks_on()
     ax.legend(loc=legend_loc)

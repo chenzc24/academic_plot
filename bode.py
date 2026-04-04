@@ -26,7 +26,7 @@ from typing import Callable
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, savefig
+from .style import COLORS, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, savefig
 
 
 def bode_plot(
@@ -43,10 +43,10 @@ def bode_plot(
     phase_color: str | None = None,
     linewidth: float = 1.2,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
-    figsize: tuple[float, float] = (3.8, 4.0),
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
+    figsize: tuple[float, float] = FIGSIZES["tall"],
 ) -> plt.Figure:
     """Bode plot with magnitude (top) and phase (bottom).
 

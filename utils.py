@@ -9,7 +9,71 @@ This module provides:
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
+
+
+def validate_arrays(
+    *arrays: np.ndarray,
+    names: list[str] | None = None,
+) -> None:
+    """Validate that arrays are 1-D, same length, non-empty, and finite.
+
+    Parameters
+    ----------
+    *arrays : np.ndarray
+        Arrays to validate.
+    names : list[str] or None
+        Descriptive names for error messages.  Defaults to ``"array_0"``, etc.
+
+    Raises
+    ------
+    ValueError
+        If arrays have mismatched lengths, wrong dimensionality, or are empty.
+    """
+    if names is None:
+        names = [f"array_{i}" for i in range(len(arrays))]
+    for arr, name in zip(arrays, names):
+        if arr.ndim != 1:
+            raise ValueError(f"{name} must be 1-D, got {arr.ndim}-D")
+        if len(arr) == 0:
+            raise ValueError(f"{name} is empty")
+        n_bad = int(np.sum(~np.isfinite(arr)))
+        if n_bad:
+            warnings.warn(f"{name} contains {n_bad} non-finite value(s)", stacklevel=3)
+    if len(arrays) > 1:
+        ref = len(arrays[0])
+        for arr, name in zip(arrays[1:], names[1:]):
+            if len(arr) != ref:
+                raise ValueError(
+                    f"Length mismatch: {names[0]} has {ref} elements, "
+                    f"{name} has {len(arr)}"
+                )
+
+
+def validate_matrix(
+    data: np.ndarray,
+    name: str = "data",
+) -> None:
+    """Validate that *data* is a non-empty 2-D array.
+
+    Parameters
+    ----------
+    data : np.ndarray
+        Matrix to validate.
+    name : str
+        Descriptive name for error messages.
+
+    Raises
+    ------
+    ValueError
+        If *data* is not 2-D or is empty.
+    """
+    if data.ndim != 2:
+        raise ValueError(f"{name} must be 2-D, got {data.ndim}-D")
+    if data.size == 0:
+        raise ValueError(f"{name} is empty")
 
 
 def r2_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:

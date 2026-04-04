@@ -22,7 +22,7 @@ from typing import Callable
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import PALETTE, savefig
+from .style import PALETTE, FIGSIZES, savefig
 
 
 def contour_plot(
@@ -43,7 +43,7 @@ def contour_plot(
     colorbar_label: str | None = None,
     colorbar_tick_labelsize: float = 6.5,
     colorbar_fontsize: float = 7,
-    figsize: tuple[float, float] = (3.8, 3.0),
+    figsize: tuple[float, float] = FIGSIZES["contour"],
 ) -> plt.Figure:
     """Contour plot from a callable or a precomputed Z matrix.
 

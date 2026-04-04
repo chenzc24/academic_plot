@@ -24,7 +24,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, PALETTE, savefig
+from .style import COLORS, PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def forest_plot(
@@ -41,7 +42,7 @@ def forest_plot(
     reference_linewidth: float = 0.7,
     reference_color: str = "#888888",
     marker: str = "s",
-    markersize: float = 5,
+    marker_size: float = 5,
     marker_edgecolor: str = "white",
     marker_edgewidth: float = 0.3,
     color: str | None = None,
@@ -55,10 +56,10 @@ def forest_plot(
     summary_marker_size: float = 7,
     summary_linewidth: float = 1.8,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
-    figsize: tuple[float, float] = (3.8, 3.6),
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
+    figsize: tuple[float, float] = FIGSIZES["forest"],
 ) -> plt.Figure:
     """Forest plot showing point estimates with confidence intervals.
 
@@ -93,7 +94,7 @@ def forest_plot(
         Colour of the reference line.
     marker : str
         Shape of study markers (``"s"`` = square, ``"o"`` = circle, …).
-    markersize : float
+    marker_size : float
         Size of study markers.
     marker_edgecolor : str
         Border colour of study markers.
@@ -131,6 +132,7 @@ def forest_plot(
     -------
     plt.Figure
     """
+    validate_arrays(estimates, ci_low, ci_high, names=["estimates", "ci_low", "ci_high"])
     n = len(labels)
     c = color or PALETTE[0]
     sc = summary_color or COLORS["red"]
@@ -145,17 +147,17 @@ def forest_plot(
         ax.axvline(
             reference_line, color=reference_color,
             linewidth=reference_linewidth, linestyle=reference_linestyle,
-            zorder=1,
+            zorder=Z_ORDER["background"],
         )
 
     # Individual studies: square markers + CI whiskers
     ax.errorbar(
         estimates, y_pos,
         xerr=[estimates - ci_low, ci_high - estimates],
-        fmt=marker, markersize=markersize, markerfacecolor=c,
+        fmt=marker, markersize=marker_size, markerfacecolor=c,
         markeredgecolor=marker_edgecolor, markeredgewidth=marker_edgewidth,
         color=c, ecolor=c, elinewidth=error_linewidth, capsize=capsize,
-        capthick=capthick, zorder=3,
+        capthick=capthick, zorder=Z_ORDER["data"],
     )
 
     # Summary estimate: diamond marker + thick CI line
@@ -164,11 +166,11 @@ def forest_plot(
         ax.plot(
             summary_estimate, sy, marker="D", markersize=summary_marker_size,
             markerfacecolor=sc, markeredgecolor="white",
-            markeredgewidth=0.4, zorder=4,
+            markeredgewidth=0.4, zorder=Z_ORDER["summary"],
         )
         ax.hlines(
             sy, summary_ci[0], summary_ci[1], colors=sc,
-            linewidth=summary_linewidth, zorder=3,
+            linewidth=summary_linewidth, zorder=Z_ORDER["data"],
         )
         all_labels = list(labels) + [summary_label]
         all_y = list(y_pos) + [sy]
@@ -183,10 +185,7 @@ def forest_plot(
         ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(axis="x", linewidth=grid_linewidth, alpha=grid_alpha,
-                color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="x")
 
     fig.tight_layout(pad=0.3)
     return fig

@@ -30,8 +30,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import curve_fit
 
-from .style import COLORS, MARKERS, PALETTE, savefig
-from .utils import r2_score
+from .style import COLORS, MARKERS, PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import r2_score, validate_arrays
 
 
 # ── Model (mathematical) definitions ────────────────────────────────────
@@ -136,9 +136,9 @@ def _base_ax(
     title: str | None,
     figsize: tuple[float, float],
     show_grid: bool,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     data_label: str = "Data",
     data_color: str = "#1B3A57",
     data_size: float = 10,
@@ -147,19 +147,18 @@ def _base_ax(
 
     This is the shared setup used by all nonlinear fit plots.
     """
+    validate_arrays(x, y, names=["x", "y"])
     fig, ax = plt.subplots(figsize=figsize)
     ax.scatter(
         x, y, s=data_size, color=data_color,
         edgecolors="white", linewidths=0.3,
-        zorder=3, label=data_label,
+        zorder=Z_ORDER["data"], label=data_label,
     )
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     return fig, ax
 
@@ -199,11 +198,11 @@ def poly_fit_plot(
     fit_color: str | None = None,
     fit_linewidth: float = 1.3,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Polynomial fit of arbitrary degree.
 
@@ -269,11 +268,11 @@ def exp_fit_plot(
     eq_y: float = 0.55,
     eq_ha: str = "right",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Exponential fit: ``y = a · exp(b·x) + c``.
 
@@ -331,11 +330,11 @@ def log_fit_plot(
     eq_y: float = 0.55,
     eq_ha: str = "right",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Logarithmic fit: ``y = a · ln(x) + b``.
 
@@ -393,11 +392,11 @@ def sigmoid_fit_plot(
     eq_y: float = 0.45,
     eq_ha: str = "left",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Sigmoid (logistic) fit: ``y = L / (1 + exp(-k·(x - x₀))) + b``.
 
@@ -455,11 +454,11 @@ def power_fit_plot(
     eq_y: float = 0.55,
     eq_ha: str = "right",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Power-law fit: ``y = a · x^b + c``.
 
@@ -514,12 +513,12 @@ def multi_fit_plot(
     title: str | None = None,
     fit_linewidth: float = 1.3,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
     eq_fontsize: float = 5.5,
-    figsize: tuple[float, float] = (4.0, 3.0),
+    figsize: tuple[float, float] = FIGSIZES["multi_fit"],
 ) -> plt.Figure:
     """Overlay multiple curve fits on one axes for comparison.
 

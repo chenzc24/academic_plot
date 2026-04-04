@@ -22,7 +22,8 @@ from typing import Sequence
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import PALETTE, savefig
+from .style import PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def box_plot(
@@ -40,10 +41,10 @@ def box_plot(
     flier_markersize: float = 3,
     flier_markerfacecolor: str = "#888888",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Box-and-whisker plot for one or more groups.
 
@@ -108,10 +109,7 @@ def box_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
 
     fig.tight_layout(pad=0.3)
     return fig
@@ -129,10 +127,10 @@ def violin_plot(
     median_color: str = "#1A1A1A",
     median_linewidth: float = 0.8,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Violin plot showing kernel-density shape across groups.
 
@@ -193,10 +191,7 @@ def violin_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
 
     fig.tight_layout(pad=0.3)
     return fig
@@ -218,10 +213,10 @@ def histogram_plot(
     kde_linewidth: float = 1.2,
     kde_ylabel: str = "Density",
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
-    figsize: tuple[float, float] = (3.5, 2.6),
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
+    figsize: tuple[float, float] = FIGSIZES["single"],
 ) -> plt.Figure:
     """Histogram with optional kernel density estimate (KDE) overlay.
 
@@ -265,13 +260,14 @@ def histogram_plot(
     -------
     plt.Figure
     """
+    validate_arrays(data, names=["data"])
     fig, ax = plt.subplots(figsize=figsize)
     c = color or PALETTE[0]
 
     # Draw the histogram
     ax.hist(
         data, bins=bins, color=c, edgecolor=edgecolor,
-        linewidth=edgewidth, alpha=hist_alpha, zorder=3,
+        linewidth=edgewidth, alpha=hist_alpha, zorder=Z_ORDER["data"],
     )
 
     # Optional KDE on a secondary y-axis so the density scale is correct
@@ -290,10 +286,7 @@ def histogram_plot(
     ax.set_ylabel(ylabel)
     if title:
         ax.set_title(title)
-    if show_grid:
-        ax.yaxis.grid(True, linewidth=grid_linewidth, alpha=grid_alpha,
-                      color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color, axis="y")
 
     fig.tight_layout(pad=0.3)
     return fig

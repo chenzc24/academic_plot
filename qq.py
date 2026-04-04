@@ -18,7 +18,8 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .style import COLORS, PALETTE, savefig
+from .style import COLORS, PALETTE, FIGSIZES, GRID_ALPHA, GRID_LINEWIDTH, GRID_COLOR, Z_ORDER, savefig, apply_grid
+from .utils import validate_arrays
 
 
 def qq_plot(
@@ -36,11 +37,11 @@ def qq_plot(
     ref_line_linestyle: str = "--",
     ref_line_linewidth: float = 1.0,
     show_grid: bool = True,
-    grid_alpha: float = 0.25,
-    grid_linewidth: float = 0.3,
-    grid_color: str = "#888888",
+    grid_alpha: float = GRID_ALPHA,
+    grid_linewidth: float = GRID_LINEWIDTH,
+    grid_color: str = GRID_COLOR,
     legend_loc: str = "best",
-    figsize: tuple[float, float] = (3.2, 3.0),
+    figsize: tuple[float, float] = FIGSIZES["qq"],
 ) -> plt.Figure:
     """Q-Q plot comparing sample quantiles against a theoretical distribution.
 
@@ -89,6 +90,7 @@ def qq_plot(
     -------
     plt.Figure
     """
+    validate_arrays(data, names=["data"])
     from scipy import stats
 
     # Resolve defaults that depend on *dist*
@@ -109,7 +111,7 @@ def qq_plot(
     # Scatter: sample vs theoretical quantiles
     ax.scatter(
         theor_q, sorted_data, s=marker_size, color=c,
-        edgecolors=marker_edgecolor, linewidths=marker_edgewidth, zorder=3,
+        edgecolors=marker_edgecolor, linewidths=marker_edgewidth, zorder=Z_ORDER["data"],
     )
 
     # Reference line (least-squares fit through the quantiles)
@@ -118,15 +120,13 @@ def qq_plot(
     ax.plot(
         x_line, slope * x_line + intercept, color=rlc,
         linewidth=ref_line_linewidth, linestyle=ref_line_linestyle,
-        label="Reference", zorder=2,
+        label="Reference", zorder=Z_ORDER["fill"],
     )
 
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title)
-    if show_grid:
-        ax.grid(True, linewidth=grid_linewidth, alpha=grid_alpha, color=grid_color)
-        ax.set_axisbelow(True)
+    apply_grid(ax, show=show_grid, alpha=grid_alpha, linewidth=grid_linewidth, color=grid_color)
     ax.minorticks_on()
     ax.legend(loc=legend_loc, frameon=False)
 
